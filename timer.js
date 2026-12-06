@@ -110,8 +110,8 @@ function ltSplits() {
     BTN(0, 0, 90, 16, 'S{lt_sectornum}  {lt_sectordelta}', { color: 'surface', alpha: 90, radius: 4, bold: true, code: ['if {lt_new} == 0:', '    hide', 'elif {lt_sectorbest} == 1:', '    color = purple', 'elif "-" in {lt_sectordelta}:', '    color = green', 'else:', '    color = yellow'].join(NL) })
   ] };
 }
-TEMPLATES.laptimer = ['part1cle: Lap timer', ltTimer];
-TEMPLATES.splitflash = ['part1cle: Split flash', ltSplits];
+// lap timer presets removed (timer not used). The {lt_...} values still work if you add them by hand.
+
 (function () {
-  ['laptimer', 'splitflash'].forEach(k => $('tplSel').append(h('option', { value: k }, TEMPLATES[k][0])));
+  ['laptimer', 'splitflash'].forEach(k => { const o = [...$('tplSel').options].find(x => x.value === k); if (o) o.remove(); });
 })();

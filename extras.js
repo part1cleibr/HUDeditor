@@ -458,9 +458,9 @@ function blTT() {
     BOX(73, 154, 9, 9, { color: '#8a8a82', alpha: 60, radius: 1 }), T(85, 155, '{timespent}', { color: 'muted' }));
   return { name: 'BoatLabs time trial', w: W, h: 165, panel: false, bar: false, show: 'race', elements: els };
 }
-TEMPLATES.bl_tt = ['BoatLabs: Time trial board', blTT];
+// time trial board preset removed (time trial data does not come through without the bridge mod)
 (function () {
-  const o = h('option', { value: 'bl_tt' }, 'BoatLabs: Time trial board'), after = [...$('tplSel').options].find(x => x.value === 'bl_board_round');
+  return;
   if (after) after.after(o); else $('tplSel').append(o);
 })();
 
