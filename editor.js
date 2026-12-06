@@ -55,12 +55,12 @@ function blBoard(rounded) {
   return { name: rounded ? 'BoatLabs scoreboard rounded' : 'BoatLabs scoreboard', w: W, h: total, panel: false, bar: false, show: 'race', elements: els };
 }
 const TEMPLATES = {
-  bl_level: ['BoatLabs: Level', () => ({ name: 'Level', w: 60, h: 15, panel: false, bar: false, show: 'always', elements: [
-    BOX(0, 0, 60, 15, { color: '#666666', alpha: 33, radius: 0 }), T(57, 4, '{level} \u25cf', { color: '#00ff00', align: 'right' })] })],
-  bl_level_lv: ['BoatLabs: Level (LV)', () => ({ name: 'Level LV', w: 60, h: 15, panel: false, bar: false, show: 'always', elements: [
-    BOX(0, 0, 60, 15, { color: '#666666', alpha: 33, radius: 0 }), T(3, 4, 'LV', { color: '#00ff00' }), T(57, 4, '{level}', { color: '#00ff00', align: 'right' })] })],
-  bl_board: ['BoatLabs: Scoreboard', () => blBoard(false)],
-  bl_board_round: ['BoatLabs: Scoreboard rounded', () => blBoard(true)],
+
+
+
+
+
+
   speed: ['Speed', () => ({ name: 'Speed', w: 96, h: 38, elements: [
     T(6, 5, '{kmh}', { bold: true, scale: 2 }), T(90, 5, 'KM/H', { align: 'right', color: 'muted' }),
     T(90, 16, 'TOP {top}', { align: 'right', color: 'dim' }), B(6, 30, 84, 3, 'speed', 150, { radius: 1 })] })],
@@ -88,7 +88,34 @@ const TEMPLATES = {
     T(6, 18, 'POS', { color: 'muted' }), T(52, 18, '{pos}/{racers}', { align: 'right', bold: true, color: 'accent' }),
     T(60, 18, 'LAP', { color: 'muted' }), T(106, 18, '{lap}/{laps}', { align: 'right' })] })],
   nametag: ['Name tag', () => ({ name: 'Name tag', w: 90, h: 15, radius: 7, bar: false, show: 'always', elements: [
-    T(45, 4, '{name}', { align: 'center', bold: true })] })]
+    T(45, 4, '{name}', { align: 'center', bold: true })] })],
+  dash: ['Driving dash (speed, drift, G)', () => ({ name: 'Driving dash', w: 130, h: 44, radius: 5, elements: [
+    T(6, 5, '{kmh}', { bold: true, scale: 2 }), T(124, 5, 'KM/H', { align: 'right', color: 'muted' }), T(124, 15, 'TOP {top}', { align: 'right', color: 'dim' }),
+    T(6, 25, 'DRIFT {drift}\u00b0', { color: 'dim' }), T(124, 25, 'G {g}', { align: 'right', color: 'dim' }), B(6, 37, 118, 3, 'speed', 150, { radius: 1 })] })],
+  mphspeed: ['Speed (mph)', () => ({ name: 'Speed mph', w: 96, h: 38, elements: [
+    T(6, 5, '{mph}', { bold: true, scale: 2 }), T(90, 5, 'MPH', { align: 'right', color: 'muted' }), B(6, 30, 84, 3, 'speed', 150, { radius: 1 })] })],
+  driftmeter: ['Drift meter (changes colour)', () => ({ name: 'Drift meter', title: 'DRIFT', w: 110, h: 32, elements: [
+    T(6, 19, '{drift}\u00b0', { bold: true, code: ['if {drift} > 30:', '    color = "red"', 'elif {drift} > 15:', '    color = "yellow"'].join('\n') }),
+    T(104, 19, '{driftside}', { align: 'right', color: 'accent', bold: true }), B(36, 21, 56, 4, 'drift', 45, { radius: 2 })] })],
+  clock: ['Clock pill', () => ({ name: 'Clock', w: 44, h: 14, panel: false, show: 'always', elements: [
+    BTN(0, 0, 44, 14, '{clock}', { color: '#141419', alpha: 90, radius: 7, bold: false })] })],
+  statusbar: ['FPS, ping + clock bar', () => ({ name: 'Status bar', w: 140, h: 14, panel: false, show: 'always', elements: [
+    BTN(0, 0, 44, 14, '{fps} FPS', { color: '#141419', alpha: 90, radius: 7, bold: false }), BTN(48, 0, 44, 14, '{ping} ms', { color: '#141419', alpha: 90, radius: 7, bold: false }),
+    BTN(96, 0, 44, 14, '{clock}', { color: '#141419', alpha: 90, radius: 7, bold: false })] })],
+  posbadge: ['Position badge (P3)', () => ({ name: 'Position badge', w: 36, h: 20, panel: false, show: 'race', elements: [
+    BTN(0, 0, 36, 20, 'P{pos}', { color: 'accent', alpha: 100, radius: 4, labelColor: '#111111', scale: 1 })] })],
+  racecard: ['Race card (pos, lap, gap)', () => ({ name: 'Race card', title: '{event}', show: 'race', w: 130, h: 46, elements: [
+    T(6, 18, 'P{pos}', { bold: true, scale: 2, color: 'accent' }), T(36, 25, '/{racers}', { color: 'muted' }),
+    T(124, 18, 'LAP {lap}/{laps}', { align: 'right' }), T(124, 30, '{gap}', { align: 'right', color: 'dim' })] })],
+  gapdelta: ['Gap + delta (green = faster)', () => ({ name: 'Gap and delta', show: 'race', w: 110, h: 30, elements: [
+    T(6, 6, 'GAP', { color: 'muted' }), T(104, 6, '{gap}', { align: 'right' }),
+    T(6, 17, 'DELTA', { color: 'muted' }), T(104, 17, '{delta}', { align: 'right', bold: true, code: ['if "-" in {delta}:', '    color = "green"', 'elif "+" in {delta}:', '    color = "red"'].join('\n') })] })],
+  tyre: ['Tyre + wear (flashes when low)', () => ({ name: 'Tyre', w: 64, h: 16, panel: false, show: 'race', elements: [
+    BTN(0, 0, 64, 16, '{tyre}  {wear}%', { color: '#141419', alpha: 90, radius: 4, bold: true, code: ['if {wear} < 20 and {blink} == 1:', '    color = "red"'].join('\n') })] })],
+  boost: ['DRS / attack pill (only when on)', () => ({ name: 'Boost', w: 40, h: 14, panel: false, show: 'race', elements: [
+    BTN(0, 0, 40, 14, '{boost}', { color: 'accent', alpha: 100, radius: 7, labelColor: '#111111', code: ['if "DRS" in {boost}:', '    color = "green"', 'elif "ATK" in {boost}:', '    color = "purple"', 'else:', '    hide'].join('\n') })] })],
+  keys: ['Held keys text (WASD)', () => ({ name: 'Keys text', w: 50, h: 15, radius: 7, bar: false, elements: [
+    T(25, 4, '{keys}', { align: 'center', bold: true, color: 'accent' })] })]
 };
 
 function blank() { return { name: 'New module', w: 80, h: 30, elements: [T(6, 6, 'Text')] }; }
@@ -110,7 +137,8 @@ function norm(m) {
   return m;
 }
 function fixProject(p) { p = p || {}; p.modules = (p.modules || []).map(norm); p.theme = Object.assign({ ...THEME_DEF }, p.theme); p.folder = p.folder || 'part1cle'; return p; }
-function starter() { return { theme: { ...THEME_DEF }, folder: 'part1cle', modules: Object.keys(TEMPLATES).map(tpl) }; }
+const STARTER = ['dash', 'inputs', 'racecard', 'gapdelta', 'boost', 'statusbar'];
+function starter() { return { theme: { ...THEME_DEF }, folder: 'part1cle', modules: STARTER.filter(k => TEMPLATES[k]).map(tpl) }; }
 
 function load() { try { return JSON.parse(localStorage.getItem('pbh-maker')); } catch (e) { return null; } }
 function save() { try { localStorage.setItem('pbh-maker', JSON.stringify(P)); } catch (e) { } }
