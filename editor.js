@@ -67,28 +67,9 @@ const TEMPLATES = {
   bigspeed: ['Big speed', () => ({ name: 'Big speed', w: 120, h: 46, radius: 6, elements: [
     T(60, 6, '{kmh}', { bold: true, scale: 3, align: 'center' }), T(60, 31, 'KM/H', { color: 'muted', align: 'center' }),
     B(8, 39, 104, 3, 'speed', 150, { radius: 1 })] })],
-  speedpill: ['Speed pill', () => ({ name: 'Speed pill', w: 72, h: 16, panel: false, elements: [
-    BTN(0, 0, 72, 16, '{kmh} km/h', { color: 'accent', alpha: 100, radius: 8, labelColor: '#111111' })] })],
-  drift: ['Drift', () => ({ name: 'Drift', title: 'DRIFT', w: 100, h: 32, elements: [
-    T(6, 19, '{drift}\u00b0', { bold: true }), B(36, 20, 58, 5, 'drift', 60, { radius: 2 })] })],
-  level: ['Level', () => ({ name: 'Level', w: 64, h: 15, elements: [
-    T(6, 4, 'LV', { color: 'muted' }), T(58, 4, '{level}', { bold: true, color: 'accent', align: 'right' })] })],
   inputs: ['Inputs (WASD buttons)', () => ({ name: 'Inputs', w: 62, h: 40, radius: 4, elements: [
     BTN(23, 4, 16, 15, 'W', { lit: 'forward' }), BTN(5, 21, 16, 15, 'A', { lit: 'left' }),
     BTN(23, 21, 16, 15, 'S', { lit: 'back' }), BTN(41, 21, 16, 15, 'D', { lit: 'right' })] })],
-  stats: ['Session stats', () => ({ name: 'Session', title: 'SESSION', w: 104, h: 38, elements: [
-    T(6, 17, 'G', { color: 'muted' }), T(48, 17, '{g}', { align: 'right' }),
-    T(56, 17, 'TURN', { color: 'muted' }), T(98, 17, '{turn}', { align: 'right' }),
-    T(6, 27, 'FPS', { color: 'muted' }), T(48, 27, '{fps}', { align: 'right' }),
-    T(56, 27, 'PING', { color: 'muted' }), T(98, 27, '{ping}', { align: 'right' })] })],
-  pills: ['FPS + ping pills', () => ({ name: 'FPS and ping', w: 92, h: 14, panel: false, show: 'always', elements: [
-    BTN(0, 0, 44, 14, '{fps} FPS', { color: '#141419', alpha: 90, radius: 7, bold: false }),
-    BTN(48, 0, 44, 14, '{ping} ms', { color: '#141419', alpha: 90, radius: 7, bold: false })] })],
-  race: ['Race position + lap', () => ({ name: 'Race', title: '{event}', show: 'race', w: 112, h: 30, elements: [
-    T(6, 18, 'POS', { color: 'muted' }), T(52, 18, '{pos}/{racers}', { align: 'right', bold: true, color: 'accent' }),
-    T(60, 18, 'LAP', { color: 'muted' }), T(106, 18, '{lap}/{laps}', { align: 'right' })] })],
-  nametag: ['Name tag', () => ({ name: 'Name tag', w: 90, h: 15, radius: 7, bar: false, show: 'always', elements: [
-    T(45, 4, '{name}', { align: 'center', bold: true })] })],
   dash: ['Driving dash (speed, drift, G)', () => ({ name: 'Driving dash', w: 130, h: 44, radius: 5, elements: [
     T(6, 5, '{kmh}', { bold: true, scale: 2 }), T(124, 5, 'KM/H', { align: 'right', color: 'muted' }), T(124, 15, 'TOP {top}', { align: 'right', color: 'dim' }),
     T(6, 25, 'DRIFT {drift}\u00b0', { color: 'dim' }), T(124, 25, 'G {g}', { align: 'right', color: 'dim' }), B(6, 37, 118, 3, 'speed', 150, { radius: 1 })] })],
@@ -97,8 +78,6 @@ const TEMPLATES = {
   driftmeter: ['Drift meter (changes colour)', () => ({ name: 'Drift meter', title: 'DRIFT', w: 110, h: 32, elements: [
     T(6, 19, '{drift}\u00b0', { bold: true, code: ['if {drift} > 30:', '    color = "red"', 'elif {drift} > 15:', '    color = "yellow"'].join('\n') }),
     T(104, 19, '{driftside}', { align: 'right', color: 'accent', bold: true }), B(36, 21, 56, 4, 'drift', 45, { radius: 2 })] })],
-  clock: ['Clock pill', () => ({ name: 'Clock', w: 44, h: 14, panel: false, show: 'always', elements: [
-    BTN(0, 0, 44, 14, '{clock}', { color: '#141419', alpha: 90, radius: 7, bold: false })] })],
   statusbar: ['FPS, ping + clock bar', () => ({ name: 'Status bar', w: 140, h: 14, panel: false, show: 'always', elements: [
     BTN(0, 0, 44, 14, '{fps} FPS', { color: '#141419', alpha: 90, radius: 7, bold: false }), BTN(48, 0, 44, 14, '{ping} ms', { color: '#141419', alpha: 90, radius: 7, bold: false }),
     BTN(96, 0, 44, 14, '{clock}', { color: '#141419', alpha: 90, radius: 7, bold: false })] })],
@@ -110,12 +89,8 @@ const TEMPLATES = {
   gapdelta: ['Gap + delta (green = faster)', () => ({ name: 'Gap and delta', show: 'race', w: 110, h: 30, elements: [
     T(6, 6, 'GAP', { color: 'muted' }), T(104, 6, '{gap}', { align: 'right' }),
     T(6, 17, 'DELTA', { color: 'muted' }), T(104, 17, '{delta}', { align: 'right', bold: true, code: ['if "-" in {delta}:', '    color = "green"', 'elif "+" in {delta}:', '    color = "red"'].join('\n') })] })],
-  tyre: ['Tyre + wear (flashes when low)', () => ({ name: 'Tyre', w: 64, h: 16, panel: false, show: 'race', elements: [
-    BTN(0, 0, 64, 16, '{tyre}  {wear}%', { color: '#141419', alpha: 90, radius: 4, bold: true, code: ['if {wear} < 20 and {blink} == 1:', '    color = "red"'].join('\n') })] })],
   boost: ['DRS / attack pill (only when on)', () => ({ name: 'Boost', w: 40, h: 14, panel: false, show: 'race', elements: [
-    BTN(0, 0, 40, 14, '{boost}', { color: 'accent', alpha: 100, radius: 7, labelColor: '#111111', code: ['if "DRS" in {boost}:', '    color = "green"', 'elif "ATK" in {boost}:', '    color = "purple"', 'else:', '    hide'].join('\n') })] })],
-  keys: ['Held keys text (WASD)', () => ({ name: 'Keys text', w: 50, h: 15, radius: 7, bar: false, elements: [
-    T(25, 4, '{keys}', { align: 'center', bold: true, color: 'accent' })] })]
+    BTN(0, 0, 40, 14, '{boost}', { color: 'accent', alpha: 100, radius: 7, labelColor: '#111111', code: ['if "DRS" in {boost}:', '    color = "green"', 'elif "ATK" in {boost}:', '    color = "purple"', 'else:', '    hide'].join('\n') })] })]
 };
 
 function blank() { return { name: 'New module', w: 80, h: 30, elements: [T(6, 6, 'Text')] }; }

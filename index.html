@@ -65,8 +65,9 @@ canvas{image-rendering:pixelated}
   </div>
   <h2>Start from a design</h2>
   <div class="row">
-    <select id="tplSel" style="flex:1;min-width:0"></select>
-    <button onclick="addModule(tpl($('tplSel').value))">Add</button>
+    <select id="tplSel" style="display:none"></select>
+    <button class="pri" style="flex:1" onclick="openCatalog()">Browse designs...</button>
+    
   </div>
   <h2>Get it in game</h2>
   <label>Pack folder <input id="folder" style="width:110px"></label>
@@ -110,8 +111,6 @@ canvas{image-rendering:pixelated}
 <script src="editor.js"></script>
 <script src="extras.js"></script>
 <script src="script.js"></script>
-<script src="timer.js"></script>
-<!-- bridge mod only: <script src="tt.js"></script> -->
 <script src="pos.js"></script>
 <script src="textbox.js"></script>
 <script src="accent.js"></script>
@@ -119,5 +118,6 @@ canvas{image-rendering:pixelated}
 <script src="polish.js"></script>
 <script src="lua_designs.js"></script>
 <script src="designs.js"></script>
+<script src="catalog.js"></script>
 </body>
 </html>
