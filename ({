@@ -1,1 +1,0 @@
-117:   keys: ['Held keys text (WASD)', () = name: 'Keys text', w: 50, h: 15, radius: 7, bar: false, elements: [ 
