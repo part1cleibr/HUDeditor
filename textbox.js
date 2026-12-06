@@ -1,5 +1,5 @@
 // Text parts can have their own box behind them that grows with the text.
-// Loaded after tt.js. Wraps text(), box(), drawEl(), partCard(), partLua() and genLua().
+// Wraps text(), box(), drawEl(), partCard(), partLua() and genLua().
 
 const TB_DEF = { bg: false, bgColor: '#000000', bgAlpha: 60, bgPadX: 3, bgPadY: 2, bgRadius: 2, bgCorners: 'all', bgBorder: 0, bgBorderColor: 'accent', bgBorderAlpha: 100, bgMinW: 0 };
 function tbDefaults(e) { for (const k in TB_DEF) if (e[k] === undefined) e[k] = TB_DEF[k]; return e; }
