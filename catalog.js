@@ -73,7 +73,7 @@
     const c = h('div', { className: 'catCard', title: 'Add ' + it.name, on: { click: () => { addModule(tpl(it.k)); close(); if (typeof toast === 'function') toast('Added ' + it.name); } } },
       thumb, h('div', { className: 't' }, it.name), h('div', { className: 's' }, sub),
       h('span', { className: 'tag' + (it.lua ? ' lua' : '') }, it.lua ? 'Original Lua \u00b7 exported as-is' : 'Editable preset'));
-    c.dataset.q = (it.name + ' ' + (it.folder || 'preset')).toLowerCase();
+    c.dataset.q = (it.name + ' ' + (it.folder || 'preset')).toLowerCase(); c.dataset.k = it.k;
     return c;
   }
 
