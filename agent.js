@@ -5,12 +5,14 @@
     openai: ['OpenAI', 'https://api.openai.com/v1', 'gpt-4o-mini', true],
     openrouter: ['OpenRouter', 'https://openrouter.ai/api/v1', 'openai/gpt-4o-mini', true],
     anthropic: ['Anthropic (Claude)', 'https://api.anthropic.com', 'claude-sonnet-4-5', true],
-    gemini: ['Google Gemini', 'https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-2.5-flash', true],
+    gemini: ['Google Gemini (free key, can see images, recommended)', 'https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-2.5-flash', true],
+    groq: ['Groq (free key, can see images)', 'https://api.groq.com/openai/v1', 'meta-llama/llama-4-scout-17b-16e-instruct', true],
     ollama: ['Ollama (local, free)', 'http://localhost:11434/v1', 'llama3.1', false],
     custom: ['Other OpenAI-compatible', '', '', true]
   };
   const KEY = 'pbh-ai';
-  const cfg = () => { try { return Object.assign({ provider: 'openai', base: PROV.openai[1], model: PROV.openai[2], key: '' }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { provider: 'openai', base: PROV.openai[1], model: PROV.openai[2], key: '' }; } };
+  const GETKEY = { gemini: 'https://aistudio.google.com/apikey', groq: 'https://console.groq.com/keys', openrouter: 'https://openrouter.ai/keys', openai: 'https://platform.openai.com/api-keys', anthropic: 'https://console.anthropic.com/settings/keys', ollama: 'https://ollama.com/download' };
+  const cfg = () => { try { return Object.assign({ provider: 'gemini', base: PROV.gemini[1], model: PROV.gemini[2], key: '', vision: true }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { provider: 'gemini', base: PROV.gemini[1], model: PROV.gemini[2], key: '', vision: true }; } };
   const setCfg = c => localStorage.setItem(KEY, JSON.stringify(c));
   let chat = [], busy = false, target = 'current';
 
@@ -91,6 +93,10 @@
   }
 
   // ------------------------------------------------------------ API
+  function toAnthropic(m) {
+    if (!Array.isArray(m.content)) return m;
+    return { role: m.role, content: m.content.map(p => p.type === 'image_url' ? { type: 'image', source: { type: 'base64', media_type: 'image/png', data: p.image_url.url.split(',')[1] } } : p) };
+  }
   async function callModel(msgs) {
     const c = cfg(), sys = system();
     if (!c.model) throw new Error('Set a model name in AI settings.');
@@ -98,7 +104,7 @@
     const base = (c.base || '').replace(/\/+$/, '');
     if (c.provider === 'anthropic') {
       const r = await fetch(base + '/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': c.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: c.model, max_tokens: 8000, system: sys, messages: msgs }) });
+        body: JSON.stringify({ model: c.model, max_tokens: 8000, system: sys, messages: msgs.map(toAnthropic) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
       return (j.content || []).map(x => x.text || '').join('');
@@ -142,6 +148,49 @@
     try { return LuaPrev.renderFit(LuaPrev.engineFor(genLua(M())), probe, 1, { pad: 4, maxScale: 2 }) || null; } catch (e) { return e.message; }
   }
 
+  // ------------------------------------------------------------ visual self check
+  const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  async function snapshot() {
+    await frame();
+    const src = document.getElementById('cv'); if (!src || !src.width) return null;
+    const k = Math.min(1, 1024 / Math.max(src.width, src.height));
+    const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+    const g = c.getContext('2d'); g.fillStyle = '#5b6b7d'; g.fillRect(0, 0, c.width, c.height);
+    g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, c.width, c.height);
+    return { url: c.toDataURL('image/png'), zoom: Math.round((+(document.getElementById('zoom') || {}).value || 1) * (M().scale || 1) * k * 100) / 100 };
+  }
+  function visPrompt(req, zoom) {
+    return ['VISUAL CHECK. This image is a screenshot of the module you just made, drawn by the editor with demo values, over a grey stand-in for the game world.',
+      'Each GUI pixel is about ' + zoom + ' image pixels. The dashed line is the module bounds (w x h). Text uses the Minecraft font.',
+      'The user asked for: "' + req + '"',
+      'Look carefully for: overlapping or clipped text, parts outside the dashed bounds, uneven padding or misalignment, text too long for its space, poor contrast, things the user asked for that are missing, and anything that looks cheap.',
+      'If it already looks right, reply with LOOKS_GOOD on the first line and one short sentence, and no json.',
+      'Otherwise reply with one sentence naming what you fixed, then the COMPLETE corrected reply in the same json format as before.'].join('\n');
+  }
+  async function visualCheck(req, think, lastObj) {
+    const notes = []; let shot = null;
+    for (let round = 0; round < 2; round++) {
+      think.querySelector('.t').textContent = round ? 'Checking the fix...' : 'Looking at the result...';
+      try { shot = await snapshot(); } catch (e) { shot = null; }
+      if (!shot) break;
+      const vmsg = { role: 'user', content: [{ type: 'text', text: visPrompt(req, shot.zoom) }, { type: 'image_url', image_url: { url: shot.url } }] };
+      let vr;
+      try { vr = await callModel(chat.slice(-11).concat([vmsg])); }
+      catch (e) { notes.push('Visual check skipped (' + String(e.message).slice(0, 120) + '). Pick a model that can see images, like Gemini or Groq.'); break; }
+      chat.push({ role: 'user', content: '[A screenshot of the rendered module was shown to you for a visual check]' });
+      chat.push({ role: 'assistant', content: vr });
+      const p = parse(vr);
+      if (/^\s*LOOKS_GOOD/i.test(vr) || !p.obj) { notes.push(round ? 'Checked again, looks right now.' : 'Checked the render, looks right.'); break; }
+      think.querySelector('.t').textContent = 'Fixing what it saw: ' + (p.say || '').slice(0, 90);
+      let err = null; target = 'current';
+      try { apply(p.obj); } catch (e) { err = e.message; }
+      if (!err) err = testModule();
+      if (err) { try { apply(lastObj); } catch (e) { } notes.push('Tried a visual fix but it errored, kept the earlier version.'); break; }
+      lastObj = p.obj; notes.push('Saw and fixed: ' + (p.say || 'layout issues'));
+    }
+    return { notes, shot };
+  }
+
   async function send(text) {
     if (busy || !text.trim()) return;
     busy = true; ui();
@@ -163,8 +212,11 @@
           target = 'current';
           continue;
         }
+        let vis = { notes: [], shot: null };
+        if (!err && cfg().vision !== false) vis = await visualCheck(text, think, obj);
         think.remove();
-        const b = add('bot', (say || 'Done.') + (err ? '\n\nStill erroring: ' + err : ''));
+        const b = add('bot', (say || 'Done.') + (err ? '\n\nStill erroring: ' + err : '') + (vis.notes.length ? '\n\n' + vis.notes.join('\n') : ''));
+        if (vis.shot) b.append(h('img', { className: 'aiShot', src: vis.shot.url, title: 'What the AI saw' }));
         b.append(h('div', { className: 'aiAct' }, h('span', { className: 'ok' }, err ? 'Applied with errors' : 'Applied to ' + M().name), h('button', { className: 'sm', on: { click: () => undo() } }, 'Undo')));
         target = 'current'; syncTarget();
         break;
@@ -191,10 +243,15 @@
     const sel2 = h('select', {}, ...Object.entries(PROV).map(([k, v]) => h('option', { value: k }, v[0])));
     sel2.value = c.provider;
     const base = h('input', { value: c.base, placeholder: 'https://.../v1' }), model = h('input', { value: c.model, placeholder: 'model name' }), key = h('input', { type: 'password', value: c.key, placeholder: 'API key' });
-    sel2.onchange = () => { const p = PROV[sel2.value]; base.value = p[1]; model.value = p[2]; };
-    const saveB = h('button', { className: 'pri sm', on: { click: () => { setCfg({ provider: sel2.value, base: base.value.trim(), model: model.value.trim(), key: key.value.trim() }); setBox.classList.remove('open'); window.uxToast && uxToast('AI settings saved'); } } }, 'Save');
+    const vis = h('input', { type: 'checkbox' }); vis.checked = c.vision !== false;
+    const getKey = h('a', { target: '_blank', rel: 'noopener', className: 'aiGetKey' });
+    const setLink = () => { const u = GETKEY[sel2.value]; getKey.style.display = u ? '' : 'none'; getKey.href = u || '#'; getKey.textContent = sel2.value === 'ollama' ? 'Download Ollama' : (sel2.value === 'gemini' || sel2.value === 'groq' ? 'Get a free API key' : 'Get an API key'); };
+    setLink();
+    sel2.onchange = () => { const p = PROV[sel2.value]; base.value = p[1]; model.value = p[2]; setLink(); };
+    const saveB = h('button', { className: 'pri sm', on: { click: () => { setCfg({ provider: sel2.value, base: base.value.trim(), model: model.value.trim(), key: key.value.trim(), vision: vis.checked }); setBox.classList.remove('open'); window.uxToast && uxToast('AI settings saved'); } } }, 'Save');
     setBox.innerHTML = '';
-    setBox.append(h('label', {}, 'Service', sel2), h('label', {}, 'Address', base), h('label', {}, 'Model', model), h('label', {}, 'API key', key),
+    setBox.append(h('label', {}, 'Service', sel2), h('label', {}, 'Address', base), h('label', {}, 'Model', model), h('label', {}, 'API key', key), getKey,
+      h('label', { className: 'aiVis' }, vis, 'Visual self-check: the AI looks at a screenshot of what it made and fixes problems (needs a model that can see images)'),
       h('div', { className: 'hint' }, 'Your key is saved only in this browser and sent only to the service you pick. It is never put in your project file or the zip.'),
       h('div', { className: 'row', style: 'justify-content:flex-end;margin-top:6px' }, h('button', { className: 'sm', on: { click: () => setBox.classList.remove('open') } }, 'Cancel'), saveB));
   }
@@ -231,3 +288,5 @@
   window.aiSend = t => { toggleAI(true); send(t); };
   document.addEventListener('keydown', ev => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'i') { ev.preventDefault(); toggleAI(); } });
 })();
+
+;(function () { const st = document.createElement('style'); st.textContent = '.aiShot{display:block;max-width:100%;margin-top:8px;border:1px solid #2b2b2b;border-radius:4px;image-rendering:pixelated}.aiGetKey{display:inline-block;font-size:12px;color:#4daafc;margin:2px 0 6px;text-decoration:none}.aiGetKey:hover{text-decoration:underline}label.aiVis{display:flex!important;flex-direction:row!important;gap:8px;align-items:flex-start;font-size:12px;line-height:1.4}label.aiVis input{width:auto!important;margin-top:2px}'; document.head.append(st); })();

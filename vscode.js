@@ -246,3 +246,23 @@ html body.vsc #addFab{width:32px;height:32px;border-radius:4px;font-size:20px;ba
   sync(); setInterval(sync, 400);
   if (localStorage.getItem('pbh-vsc-drawer')) toggleDrawer(true);
 })();
+
+// tab close buttons
+;(function () {
+  const st = document.createElement('style');
+  st.textContent = 'html body.vsc #mods>div{position:relative;padding-right:28px!important}html body.vsc #mods>div .vsX{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:18px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:13px;line-height:1;color:var(--vs-dim,#9d9d9d);opacity:0;cursor:pointer}html body.vsc #mods>div:hover .vsX,html body.vsc #mods>div.on .vsX{opacity:1}html body.vsc #mods>div .vsX:hover{background:rgba(255,255,255,.12);color:#fff}html body.vsc .vsHead button{background:transparent!important;border:0!important;color:var(--vs-dim,#9d9d9d)!important}html body.vsc .vsHead button:hover{background:rgba(255,255,255,.1)!important;color:#fff!important}';
+  document.head.append(st);
+  function addX() {
+    const L = document.getElementById('mods'); if (!L) return;
+    [...L.children].forEach((d, i) => {
+      if (d.querySelector('.vsX')) return;
+      const x = document.createElement('span'); x.className = 'vsX'; x.textContent = '\u2715'; x.title = 'Close (delete module)';
+      x.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); cur = i; sel = -1; delModule(); });
+      x.addEventListener('mousedown', ev => ev.stopPropagation());
+      d.append(x);
+      d.addEventListener('auxclick', ev => { if (ev.button === 1) { ev.preventDefault(); cur = i; sel = -1; delModule(); } });
+    });
+  }
+  const go = () => { const L = document.getElementById('mods'); if (!L) return setTimeout(go, 200); new MutationObserver(addX).observe(L, { childList: true }); addX(); };
+  go();
+})();
