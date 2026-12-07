@@ -226,7 +226,7 @@
   const grid = E('div', { className: 'adds' }); add.append(grid);
   [...$i('stTools').querySelectorAll('button')].forEach(b => {
     const ic = (b.querySelector('span') || {}).textContent || '', lab = (b.querySelector('b') || {}).textContent || b.title;
-    const n = E('button', { className: 'ad' + (/^select/i.test(lab) ? ' sel' : ''), title: b.title, on: { click: ev => { ev.stopPropagation(); const r = n.getBoundingClientRect(); if (/live value/i.test(b.title)) uxValueMenu(r.right + 6, r.top, null); else b.click(); } } }, E('i', {}, ic), lab.replace(/^Image.*$/i, 'Image'));
+    const n = E('button', { className: 'ad' + (/^select/i.test(lab) ? ' sel' : ''), title: b.title, on: { click: ev => { ev.stopPropagation(); const r = n.getBoundingClientRect(); if (lab === 'Value') uxValueMenu(r.right + 6, r.top, null); else b.click(); } } }, E('i', {}, ic), lab.replace(/^Image.*$/i, 'Image'));
     grid.append(n);
   });
   document.body.append(add);

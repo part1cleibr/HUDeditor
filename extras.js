@@ -156,7 +156,7 @@ function customLua(c) {
 
 // ================================================================ preview values
 demo = function () {
-  const v = {}; for (const k in VARS) v[k] = VARS[k][1];
+  const v = {}; for (const k of Object.getOwnPropertyNames(VARS)) v[k] = VARS[k][1];
   const now = new Date(); v.clock = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
   if ($('live').checked) {
     const t = (performance.now() - t0) / 1000;
@@ -267,9 +267,9 @@ genLua = function (m) {
   if (timing) L.push('hookTimingSystemScoreboardForRaces = true', 'hookTimingSystemScoreboardForTimeTrials = true');
   L.push('', 'local BOLD = "\\194\\167l"', 'local ACCENT = ' + argb('accent', 100, m), '',
     'PBH_TOP = math.max(PBH_TOP or 0, (speed or 0) * 3.6)', 'V = {}', LUA_PRE);
-  Object.entries(VARS).forEach(([k, d]) => L.push(`SET("${k}", function() return ${d[2]} end)`));
+  Object.getOwnPropertyNames(VARS).map(k => [k, VARS[k]]).forEach(([k, d]) => L.push(`SET("${k}", function() return ${d[2]} end)`));
   L.push('-- sample race values so the module shows up in the bb editor', 'if editorMode and me.position == nil then');
-  Object.entries(VARS).forEach(([k, d]) => { if (d[3] >= 3) L.push(`    V.${k} = ${ls(d[1])}`); });
+  Object.getOwnPropertyNames(VARS).map(k => [k, VARS[k]]).forEach(([k, d]) => { if (d[3] >= 3) L.push(`    V.${k} = ${ls(d[1])}`); });
   L.push('end');
   (P.vars || []).forEach(c => { const s = customLua(c); if (s) L.push(s); });
   if (m.show === 'race') L.push('if not editorMode and me.position == nil and ex.attempts == nil and ex.total_laps == nil and ex.total_checkpoints == nil and not (type(boatlabs) == "function" and boatlabs().active) then return end');
