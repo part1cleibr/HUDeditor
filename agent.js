@@ -15,6 +15,8 @@
   const cfg = () => { try { return Object.assign({ provider: 'gemini', base: PROV.gemini[1], model: PROV.gemini[2], key: '', vision: true }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { provider: 'gemini', base: PROV.gemini[1], model: PROV.gemini[2], key: '', vision: true }; } };
   const setCfg = c => localStorage.setItem(KEY, JSON.stringify(c));
   let chat = [], busy = false, target = 'current';
+  window.aiNeedsKey = () => { const c = cfg(); return !!(PROV[c.provider] && PROV[c.provider][3] && !c.key); };
+  window.aiSettings = () => { if (!dock) build(); settings(); setBox.classList.add('open'); };
 
   // ------------------------------------------------------------ what the model needs to know
   function valueList() {
@@ -236,7 +238,7 @@
     if (loading) d.classList.add('loading');
     log.append(d); log.scrollTop = log.scrollHeight; return d;
   }
-  function ui() { if (!sendB) return; sendB.disabled = busy; sendB.textContent = busy ? '...' : 'Send'; ta.disabled = busy; }
+  function ui() { document.dispatchEvent(new CustomEvent('aibusy', { detail: busy })); if (!sendB) return; sendB.disabled = busy; sendB.textContent = busy ? '...' : 'Send'; ta.disabled = busy; }
   function syncTarget() { dock.querySelectorAll('.aiTgt button').forEach(b => b.classList.toggle('on', b.t === target)); }
   function settings() {
     const c = cfg();
@@ -248,7 +250,7 @@
     const setLink = () => { const u = GETKEY[sel2.value]; getKey.style.display = u ? '' : 'none'; getKey.href = u || '#'; getKey.textContent = sel2.value === 'ollama' ? 'Download Ollama' : (sel2.value === 'gemini' || sel2.value === 'groq' ? 'Get a free API key' : 'Get an API key'); };
     setLink();
     sel2.onchange = () => { const p = PROV[sel2.value]; base.value = p[1]; model.value = p[2]; setLink(); };
-    const saveB = h('button', { className: 'pri sm', on: { click: () => { setCfg({ provider: sel2.value, base: base.value.trim(), model: model.value.trim(), key: key.value.trim(), vision: vis.checked }); setBox.classList.remove('open'); window.uxToast && uxToast('AI settings saved'); } } }, 'Save');
+    const saveB = h('button', { className: 'pri sm', on: { click: () => { setCfg({ provider: sel2.value, base: base.value.trim(), model: model.value.trim(), key: key.value.trim(), vision: vis.checked }); setBox.classList.remove('open'); document.dispatchEvent(new CustomEvent('aikey')); window.uxToast && uxToast('AI settings saved'); } } }, 'Save');
     setBox.innerHTML = '';
     setBox.append(h('label', {}, 'Service', sel2), h('label', {}, 'Address', base), h('label', {}, 'Model', model), h('label', {}, 'API key', key), getKey,
       h('label', { className: 'aiVis' }, vis, 'Visual self-check: the AI looks at a screenshot of what it made and fixes problems (needs a model that can see images)'),
