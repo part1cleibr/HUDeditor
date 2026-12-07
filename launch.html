@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launch: push HUD studio to GitHub</title>
+<style>
+:root{--bg:#1f1f1f;--side:#181818;--line:#2b2b2b;--ink:#cccccc;--dim:#9d9d9d;--blue:#0078d4;--focus:#007fd4;--in:#313131;--ok:#89d185;--bad:#f48771;--warn:#cca700;--mono:Consolas,"Cascadia Code",monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-rows:35px 1fr 22px}
+header{background:var(--side);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 12px}
+header .logo{width:20px;height:20px;border-radius:4px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:11px}
+header b{font-weight:400}
+main{display:grid;grid-template-columns:380px 1fr;min-height:0}
+section.side{background:var(--side);border-right:1px solid var(--line);overflow:auto;padding-bottom:20px}
+.hd{height:35px;display:flex;align-items:center;padding:0 20px;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.grp{border-top:1px solid var(--line);padding:10px 20px 14px}
+.grp>.t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+label{display:block;margin:8px 0 3px;color:var(--ink)}
+label small{color:var(--dim)}
+input[type=text],input[type=password],input[type=number]{width:100%;height:26px;background:var(--in);border:1px solid #3c3c3c;border-radius:2px;color:var(--ink);padding:3px 7px;font:inherit}
+input:focus{outline:none;border-color:var(--focus)}
+.chk{display:flex;align-items:center;gap:7px;margin:7px 0;cursor:pointer}
+.chk input{accent-color:var(--blue);margin:0}
+.row{display:flex;gap:6px;align-items:center}
+.row>*{flex:1}
+button{height:26px;padding:0 12px;background:#313131;border:1px solid #3c3c3c;border-radius:2px;color:var(--ink);font:inherit;cursor:pointer}
+button:hover{background:#3c3c3c}
+button.pri{background:var(--blue);border-color:transparent;color:#fff}
+button.pri:hover{background:#026ec1}
+button:disabled{opacity:.5;cursor:default}
+.big{width:100%;height:32px;margin-top:10px;font-size:13px}
+.hint{color:var(--dim);font-size:12px;margin-top:4px}
+.hint code,code{font-family:var(--mono);background:#ffffff12;padding:0 4px;border-radius:3px}
+.term{display:flex;flex-direction:column;min-height:0}
+.tabs{height:35px;display:flex;align-items:flex-end;background:var(--side);border-bottom:1px solid var(--line);padding-left:0}
+.tabs span{height:35px;display:flex;align-items:center;padding:0 16px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}
+.tabs span.on{color:var(--ink);box-shadow:inset 0 -1px 0 var(--blue)}
+#log{flex:1;overflow:auto;margin:0;padding:10px 20px;font:13px/19px var(--mono);white-space:pre-wrap;word-break:break-word}
+#log .ok{color:var(--ok)}#log .bad{color:var(--bad)}#log .warn{color:var(--warn)}#log .dim{color:var(--dim)}#log a{color:#3794ff}
+.prog{height:2px;background:transparent;position:relative;overflow:hidden}
+.prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--blue);transition:width .15s}
+footer{background:#007acc;color:#fff;font-size:12px;display:flex;align-items:center}
+footer span{padding:0 10px}
+footer .sp{flex:1}
+#folderName{font-family:var(--mono);color:var(--ink)}
+</style>
+</head>
+<body>
+<header><span class="logo">&#9698;</span><b>part1cle HUD studio: Launch to GitHub</b></header>
+<main>
+  <section class="side">
+    <div class="hd">Source control: GitHub</div>
+
+    <div class="grp">
+      <div class="t">Token</div>
+      <label for="tok">Fine-grained personal access token</label>
+      <input type="password" id="tok" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+      <label class="chk"><input type="checkbox" id="remember"> Remember token in this browser</label>
+      <div class="hint">Give the token access to this one repo with <b>Contents: Read and write</b>. Add <b>Pages: Read and write</b> to publish the site, and <b>Administration: Read and write</b> only if you want this page to create the repo for you.</div>
+    </div>
+
+    <div class="grp">
+      <div class="t">Repository</div>
+      <div class="row">
+        <div><label for="owner">Owner</label><input type="text" id="owner" placeholder="your-username"></div>
+        <div><label for="repo">Repo</label><input type="text" id="repo" value="HUDeditor"></div>
+      </div>
+      <div class="row">
+        <div><label for="branch">Branch</label><input type="text" id="branch" value="main"></div>
+        <div><label for="prefix">Folder in repo <small>(optional)</small></label><input type="text" id="prefix" placeholder="root"></div>
+      </div>
+      <label for="msg">Commit message</label>
+      <input type="text" id="msg" value="Update HUD studio">
+      <label class="chk"><input type="checkbox" id="pages" checked> Turn on GitHub Pages for this branch</label>
+      <label class="chk"><input type="checkbox" id="prune"> Delete files on GitHub that are not in my folder</label>
+    </div>
+
+    <div class="grp">
+      <div class="t">Project folder</div>
+      <button id="pick" style="width:100%">Choose the HUDeditor folder...</button>
+      <input type="file" id="pickFallback" webkitdirectory multiple style="display:none">
+      <div class="hint">Selected: <span id="folderName">none</span></div>
+      <label for="ignore">Skip these <small>(comma separated)</small></label>
+      <input type="text" id="ignore" value=".git/, node_modules/, .DS_Store, Thumbs.db, desktop.ini">
+    </div>
+
+    <div class="grp">
+      <div class="t">Auto upload</div>
+      <label class="chk"><input type="checkbox" id="autoOpen"> Upload as soon as I open this page</label>
+      <label class="chk"><input type="checkbox" id="watch"> Watch the folder and upload changes</label>
+      <div class="row"><span class="hint" style="flex:none">Check every</span><input type="number" id="every" value="10" min="3" style="flex:none;width:70px"><span class="hint">seconds</span></div>
+      <div class="hint">Remembering the folder and watching it work in Chrome and Edge. In other browsers, pick the folder each time.</div>
+      <button class="pri big" id="go">Upload to GitHub</button>
+    </div>
+  </section>
+
+  <section class="term">
+    <div class="tabs"><span class="on">Output</span><span>Launch</span></div>
+    <div class="prog"><i id="bar"></i></div>
+    <pre id="log"></pre>
+  </section>
+</main>
+<footer><span id="stRepo">no repo</span><span id="stBranch"></span><span class="sp"></span><span id="stState">Ready</span></footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const API = 'https://api.github.com';
+  const KEY = 'hud-launch-cfg', TKEY = 'hud-launch-token';
+  const fields = ['owner', 'repo', 'branch', 'prefix', 'msg', 'ignore', 'every'];
+  const checks = ['pages', 'prune', 'autoOpen', 'watch', 'remember'];
+  let dirHandle = null, fallbackFiles = null, busy = false, watchT = 0, lastSig = '';
+
+  // ---------- log
+  const logEl = $('log');
+  function log(text, cls) {
+    const line = document.createElement('div');
+    if (cls) line.className = cls;
+    const t = new Date().toLocaleTimeString();
+    line.innerHTML = '<span class="dim">[' + t + ']</span> ';
+    if (text instanceof Node) line.append(text); else line.append(text);
+    logEl.append(line); logEl.scrollTop = logEl.scrollHeight;
+  }
+  const link = (url, label) => { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label || url; return a; };
+  const prog = (n, d) => { $('bar').style.width = d ? (100 * n / d) + '%' : '0'; };
+  const state = s => { $('stState').textContent = s; };
+
+  // ---------- settings
+  function loadCfg() {
+    let c = {}; try { c = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { }
+    fields.forEach(f => { if (c[f] !== undefined) $(f).value = c[f]; });
+    checks.forEach(f => { if (c[f] !== undefined) $(f).checked = !!c[f]; });
+    const t = localStorage.getItem(TKEY); if (t) { $('tok').value = t; $('remember').checked = true; }
+  }
+  function saveCfg() {
+    const c = {}; fields.forEach(f => c[f] = $(f).value); checks.forEach(f => c[f] = $(f).checked);
+    localStorage.setItem(KEY, JSON.stringify(c));
+    if ($('remember').checked && $('tok').value.trim()) localStorage.setItem(TKEY, $('tok').value.trim()); else localStorage.removeItem(TKEY);
+    $('stRepo').textContent = ($('owner').value || '?') + '/' + ($('repo').value || '?');
+    $('stBranch').textContent = '\u2387 ' + ($('branch').value || 'main');
+  }
+  document.addEventListener('input', saveCfg); document.addEventListener('change', saveCfg);
+
+  // ---------- folder handle memory (IndexedDB)
+  const idb = () => new Promise((res, rej) => { const r = indexedDB.open('hud-launch', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  async function idbSet(k, v) { const db = await idb(); return new Promise(r => { const tx = db.transaction('h', 'readwrite'); tx.objectStore('h').put(v, k); tx.oncomplete = r; }); }
+  async function idbGet(k) { const db = await idb(); return new Promise(r => { const q = db.transaction('h').objectStore('h').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); }
+  const canPick = 'showDirectoryPicker' in window;
+
+  async function ensurePerm(h, ask) {
+    const o = { mode: 'read' };
+    if (await h.queryPermission(o) === 'granted') return true;
+    return ask ? (await h.requestPermission(o)) === 'granted' : false;
+  }
+
+  $('pick').onclick = async () => {
+    if (!canPick) return $('pickFallback').click();
+    try {
+      dirHandle = await window.showDirectoryPicker({ id: 'hudeditor', mode: 'read' });
+      await idbSet('dir', dirHandle); fallbackFiles = null;
+      $('folderName').textContent = dirHandle.name;
+      log('Folder selected: ' + dirHandle.name, 'ok');
+    } catch (e) { if (e.name !== 'AbortError') log('Could not open folder: ' + e.message, 'bad'); }
+  };
+  $('pickFallback').onchange = () => {
+    fallbackFiles = [...$('pickFallback').files]; dirHandle = null;
+    const root = fallbackFiles[0] ? fallbackFiles[0].webkitRelativePath.split('/')[0] : 'none';
+    $('folderName').textContent = root + ' (' + fallbackFiles.length + ' files)';
+    log('Folder selected: ' + root, 'ok');
+  };
+
+  // ---------- collect files
+  function ignored(path) {
+    const rules = $('ignore').value.split(',').map(s => s.trim()).filter(Boolean);
+    return rules.some(r => r.endsWith('/') ? (path.startsWith(r) || path.includes('/' + r)) : (path === r || path.endsWith('/' + r)));
+  }
+  async function walk(h, base, out) {
+    for await (const [name, e] of h.entries()) {
+      const p = base ? base + '/' + name : name;
+      if (e.kind === 'directory') { if (!ignored(p + '/')) await walk(e, p, out); }
+      else if (!ignored(p)) out.push({ path: p, file: await e.getFile() });
+    }
+    return out;
+  }
+  async function collect() {
+    if (dirHandle) return walk(dirHandle, '', []);
+    if (fallbackFiles) return fallbackFiles.map(f => ({ path: f.webkitRelativePath.split('/').slice(1).join('/'), file: f })).filter(x => x.path && !ignored(x.path));
+    throw new Error('Choose your project folder first.');
+  }
+
+  // ---------- git helpers
+  async function gitSha(buf) {
+    const head = new TextEncoder().encode('blob ' + buf.byteLength + '\0');
+    const all = new Uint8Array(head.length + buf.byteLength); all.set(head); all.set(new Uint8Array(buf), head.length);
+    const d = await crypto.subtle.digest('SHA-1', all);
+    return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  function b64(buf) {
+    const u = new Uint8Array(buf); let s = '';
+    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  async function gh(path, opt = {}) {
+    const r = await fetch(API + path, {
+      method: opt.method || 'GET',
+      headers: { 'Authorization': 'Bearer ' + $('tok').value.trim(), 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) },
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    });
+    let data = null; const txt = await r.text(); try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+    if (!r.ok && !opt.allow?.includes(r.status)) {
+      const m = (data && data.message) || r.statusText;
+      const err = new Error(r.status + ' ' + m + (r.status === 403 || r.status === 404 ? hintFor(path) : '')); err.status = r.status; throw err;
+    }
+    return { status: r.status, data };
+  }
+  function hintFor(path) {
+    if (path.includes('/pages')) return ' (the token needs Pages: Read and write)';
+    if (path === '/user/repos') return ' (the token needs Administration: Read and write to create repos)';
+    return ' (check the token can see this repo and has Contents: Read and write)';
+  }
+  async function pool(items, n, fn) {
+    let i = 0; const run = async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } };
+    await Promise.all(Array.from({ length: Math.min(n, items.length) }, run));
+  }
+
+  // ---------- upload
+  async function upload(quiet) {
+    if (busy) return; busy = true; $('go').disabled = true; saveCfg();
+    const owner = $('owner').value.trim(), repo = $('repo').value.trim(), branch = $('branch').value.trim() || 'main';
+    const prefix = $('prefix').value.trim().replace(/^\/+|\/+$/g, '');
+    const full = p => prefix ? prefix + '/' + p : p;
+    const R = '/repos/' + owner + '/' + repo;
+    try {
+      if (!$('tok').value.trim()) throw new Error('Paste your fine-grained token first.');
+      if (!owner || !repo) throw new Error('Fill in the owner and repo.');
+      state('Reading folder...');
+      const files = await collect();
+      if (!files.length) throw new Error('That folder has no files to upload.');
+      if (!files.some(f => f.path === 'index.html')) log('Heads up: no index.html at the top of this folder. Did you pick the right one?', 'warn');
+
+      state('Connecting...');
+      let repoInfo = await gh(R, { allow: [404] });
+      if (repoInfo.status === 404) {
+        if (quiet) throw new Error('Repo ' + owner + '/' + repo + ' not found.');
+        if (!confirm('Repo ' + owner + '/' + repo + ' was not found (or the token cannot see it). Create it as a public repo?')) throw new Error('Repo not found.');
+        const me = await gh('/user');
+        if (me.data.login.toLowerCase() !== owner.toLowerCase()) throw new Error('This page can only create repos on your own account (' + me.data.login + ').');
+        repoInfo = await gh('/user/repos', { method: 'POST', body: { name: repo, auto_init: true, description: 'HUD editor for BB BoatHUD' } });
+        log('Created repo ', 'ok'); log(link(repoInfo.data.html_url));
+        await new Promise(r => setTimeout(r, 1500));
+      }
+
+      // find the branch, set it up if the repo is empty
+      let ref = await gh(R + '/git/ref/heads/' + encodeURIComponent(branch), { allow: [404, 409] });
+      if (ref.status !== 200) {
+        const def = repoInfo.data.default_branch || 'main';
+        const defRef = await gh(R + '/git/ref/heads/' + encodeURIComponent(def), { allow: [404, 409] });
+        if (defRef.status === 200) {
+          await gh(R + '/git/refs', { method: 'POST', body: { ref: 'refs/heads/' + branch, sha: defRef.data.object.sha } });
+          log('Created branch ' + branch + ' from ' + def, 'ok');
+        } else {
+          await gh(R + '/contents/.gitkeep', { method: 'PUT', body: { message: 'Initial commit', content: '', branch } });
+          log('Repo was empty, made the first commit on ' + branch, 'ok');
+        }
+        ref = await gh(R + '/git/ref/heads/' + encodeURIComponent(branch));
+      }
+      const headSha = ref.data.object.sha;
+      const headCommit = await gh(R + '/git/commits/' + headSha);
+      const tree = await gh(R + '/git/trees/' + headCommit.data.tree.sha + '?recursive=1');
+      const remote = new Map(tree.data.tree.filter(t => t.type === 'blob').map(t => [t.path, t.sha]));
+
+      state('Comparing files...');
+      const changes = [];
+      for (const f of files) {
+        const buf = await f.file.arrayBuffer();
+        const sha = await gitSha(buf);
+        if (remote.get(full(f.path)) !== sha) changes.push({ path: full(f.path), buf, isNew: !remote.has(full(f.path)) });
+      }
+      const deletes = [];
+      if ($('prune').checked) {
+        const local = new Set(files.map(f => full(f.path)));
+        for (const p of remote.keys()) if ((!prefix || p.startsWith(prefix + '/')) && !local.has(p) && p !== '.gitkeep') deletes.push(p);
+      }
+      if (!changes.length && !deletes.length) {
+        if (!quiet) log('Everything is already up to date on ' + branch + '.', 'ok');
+        state('Up to date'); await maybePages(R, owner, repo, branch, prefix, quiet); return;
+      }
+      log(changes.length + ' changed file' + (changes.length === 1 ? '' : 's') + (deletes.length ? ', ' + deletes.length + ' to delete' : '') + '. Uploading...');
+
+      let done = 0; prog(0, changes.length);
+      const entries = [];
+      await pool(changes, 4, async c => {
+        const blob = await gh(R + '/git/blobs', { method: 'POST', body: { content: b64(c.buf), encoding: 'base64' } });
+        entries.push({ path: c.path, mode: '100644', type: 'blob', sha: blob.data.sha });
+        done++; prog(done, changes.length); state('Uploading ' + done + '/' + changes.length);
+        log((c.isNew ? '+ ' : '~ ') + c.path, 'dim');
+      });
+      deletes.forEach(p => { entries.push({ path: p, mode: '100644', type: 'blob', sha: null }); log('- ' + p, 'warn'); });
+
+      state('Committing...');
+      const newTree = await gh(R + '/git/trees', { method: 'POST', body: { base_tree: headCommit.data.tree.sha, tree: entries } });
+      const commit = await gh(R + '/git/commits', { method: 'POST', body: { message: $('msg').value.trim() || 'Update HUD studio', tree: newTree.data.sha, parents: [headSha] } });
+      await gh(R + '/git/refs/heads/' + encodeURIComponent(branch), { method: 'PATCH', body: { sha: commit.data.sha } });
+      log('Pushed commit ' + commit.data.sha.slice(0, 7) + ' to ' + branch + ' ', 'ok');
+      log(link(commit.data.html_url, 'View commit on GitHub'));
+      state('Pushed ' + commit.data.sha.slice(0, 7));
+      await maybePages(R, owner, repo, branch, prefix, quiet);
+    } catch (e) {
+      log(e.message, 'bad'); state('Failed');
+    } finally {
+      busy = false; $('go').disabled = false; setTimeout(() => prog(0, 0), 800);
+    }
+  }
+
+  async function maybePages(R, owner, repo, branch, prefix, quiet) {
+    if (!$('pages').checked) return;
+    try {
+      let p = await gh(R + '/pages', { allow: [404] });
+      if (p.status === 404) {
+        const path = prefix === 'docs' ? '/docs' : '/';
+        if (prefix && prefix !== 'docs') log('GitHub Pages can only serve the repo root or /docs, so the site is published from the root.', 'warn');
+        p = await gh(R + '/pages', { method: 'POST', body: { source: { branch, path } } });
+        log('Turned on GitHub Pages. The first build takes a minute or two.', 'ok');
+      }
+      const url = (p.data && p.data.html_url) || ('https://' + owner.toLowerCase() + '.github.io/' + repo + '/');
+      if (!quiet || p.status === 201) { const d = document.createElement('span'); d.append('Live site: ', link(url)); log(d, 'ok'); }
+    } catch (e) { log('Pages: ' + e.message, 'warn'); }
+  }
+
+  // ---------- watch mode
+  async function signature() {
+    const files = await collect();
+    return files.map(f => f.path + ':' + f.file.size + ':' + f.file.lastModified).sort().join('|');
+  }
+  function setWatch() {
+    clearInterval(watchT);
+    if (!$('watch').checked) return;
+    if (!dirHandle) { log('Watching needs a remembered folder (Chrome or Edge). Choose the folder first.', 'warn'); $('watch').checked = false; saveCfg(); return; }
+    log('Watching ' + dirHandle.name + ' for changes...', 'dim');
+    signature().then(s => lastSig = s).catch(() => { });
+    watchT = setInterval(async () => {
+      if (busy) return;
+      try { const s = await signature(); if (s !== lastSig) { lastSig = s; log('Change detected, uploading...', 'dim'); await upload(true); } } catch (e) { }
+    }, Math.max(3, +$('every').value || 10) * 1000);
+  }
+  $('watch').addEventListener('change', setWatch);
+  $('every').addEventListener('change', setWatch);
+  $('go').onclick = async () => { if (dirHandle && !(await ensurePerm(dirHandle, true))) return log('Folder access was not allowed.', 'bad'); upload(false); };
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') $('go').click(); });
+
+  // ---------- start
+  (async () => {
+    loadCfg(); saveCfg();
+    log('Launch ready. Paste your token, choose your HUDeditor folder, then press Upload (Ctrl+Enter).', 'dim');
+    if (location.protocol === 'file:' && !canPick) log('This browser cannot remember folders. Use Chrome or Edge for auto upload.', 'warn');
+    if (!canPick) return;
+    try {
+      const h = await idbGet('dir');
+      if (h) {
+        dirHandle = h; $('folderName').textContent = h.name;
+        const ok = await ensurePerm(h, false);
+        if (ok) {
+          log('Remembered folder: ' + h.name, 'ok');
+          if ($('autoOpen').checked && $('tok').value.trim()) await upload(false);
+          setWatch();
+        } else {
+          log('Remembered folder: ' + h.name + '. Press Upload once to allow access again.', 'dim');
+          if ($('autoOpen').checked || $('watch').checked) {
+            const once = async () => { document.removeEventListener('click', once); if (await ensurePerm(h, true)) { if ($('autoOpen').checked) await upload(false); setWatch(); } };
+            log('Click anywhere to start auto upload.', 'warn');
+            document.addEventListener('click', once);
+          }
+        }
+      }
+    } catch (e) { }
+  })();
+})();
+</script>
+</body>
+</html>
