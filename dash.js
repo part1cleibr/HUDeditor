@@ -103,6 +103,49 @@ html body.st.dash #aiDock#aiDock .aiHd{padding:11px 14px;font-size:13px}
 html body.st.dash #aiDock#aiDock .aiTgt button{background:var(--raise)!important;color:var(--dim)!important;border:1px solid var(--line)!important}
 html body.st.dash #aiDock#aiDock .aiTgt button.on{background:var(--soft)!important;color:#fff!important}
 html body.st.dash #aiDock#aiDock textarea{border-color:var(--line)!important;box-shadow:none!important}
+
+/* inspector grid */
+html body.st.dash aside.r#side#side details>label{display:grid!important;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px;margin:0 0 8px!important;font-size:12.5px!important;color:var(--ink)!important}
+html body.st.dash aside.r#side#side details>label>select,html body.st.dash aside.r#side#side details>label>input:not([type=checkbox]):not([type=color]){width:100%!important;max-width:none!important;flex:none!important}
+html body.st.dash aside.r#side#side details>label>input[type=checkbox]{justify-self:end}
+html body.st.dash aside.r#side#side details>label>.cf{justify-self:start}
+html body.st.dash aside.r#side#side details>label>.row{display:flex!important;align-items:center;gap:6px;min-width:0;margin:0!important;flex-wrap:nowrap!important}
+html body.st.dash aside.r#side#side details>label>.row>select{flex:1 1 auto;min-width:0;width:auto!important}
+html body.st.dash aside.r#side#side details>label>.row>input[type=range]{flex:1 1 auto;min-width:0;width:auto!important}
+html body.st.dash aside.r#side#side details>label>.row>input[type=number]{flex:0 0 58px;width:58px!important;min-width:0}
+html body.st.dash aside.r#side#side details>label>.row>.cf{flex:none}
+html body.st.dash aside.r#side#side details>label>.row>input[type=checkbox]{flex:none}
+html body.st.dash aside.r#side#side input[title="Type or paste a colour code"]{display:none!important}
+html body.st.dash aside.r#side#side details>div.row{display:flex!important;align-items:center;gap:6px;margin:0 0 8px!important;flex-wrap:wrap}
+html body.st.dash aside.r#side#side details>div.row>.hint{margin:0!important;color:var(--dim)!important;font-size:12px!important}
+html body.st.dash aside.r#side#side details>div.row>input[type=number]{flex:1 1 0;min-width:0;width:auto!important}
+html body.st.dash aside.r#side#side details>div.row>button{flex:1 1 0;min-width:0;white-space:nowrap;height:30px;padding:0 8px!important;font-size:12px!important}
+html body.st.dash aside.r#side#side details>div.row>.hint:first-child:not(:only-child){flex:0 0 auto}
+html body.st.dash aside.r#side#side details>div.row>.hint:first-child+button{margin-left:auto}
+html body.st.dash aside.r#side#side details>div.row>button.bad{color:#f87171!important}
+html body.st.dash aside.r#side#side details>.hint{color:var(--dim)!important;font-size:11.5px!important;line-height:1.45;margin:0 0 8px!important}
+html body.st.dash aside.r#side#side details>.row:has(>button.sw){display:none!important}
+html body.st.dash aside.r#side#side input[type=number]{text-align:left}
+html body.st.dash aside.r#side#side input[type=number]::-webkit-inner-spin-button{opacity:.35}
+/* new module popup lives on body */
+#dNew{position:fixed!important}
+#dTabs .hint{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* AI card */
+html body.st.dash #aiDock#aiDock{height:clamp(240px,42vh,380px)!important}
+html body.st.dash.aiOpen aside.r#side#side{bottom:calc(clamp(240px,42vh,380px) + 24px)!important}
+html body.st.dash #aiDock#aiDock .aiSet label{display:grid!important;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:8px;margin:0 0 6px!important;font-size:12px}
+html body.st.dash #aiDock#aiDock .aiSet input,html body.st.dash #aiDock#aiDock .aiSet select{width:100%!important;min-width:0;background:var(--raise)!important;border:1px solid var(--line)!important;border-radius:8px!important;color:var(--ink)!important;height:30px;padding:0 8px!important}
+html body.st.dash #aiDock#aiDock .aiSet{padding:10px 14px!important;border-bottom:1px solid var(--line)}
+html body.st.dash #aiDock#aiDock .aiLog{padding:10px 14px!important}
+html body.st.dash #aiDock#aiDock .aiTgt{display:flex!important;gap:6px;padding:0 14px 8px!important;margin:0!important}html body.st.dash #aiDock#aiDock .aiTgt button{flex:1 1 0;height:28px;font-size:12px!important;border-radius:8px!important}
+html body.st.dash #aiDock#aiDock .aiIn{display:flex!important;gap:8px;align-items:stretch;padding:0 14px 14px!important;margin:0!important}
+html body.st.dash #aiDock#aiDock .aiIn textarea{flex:1 1 auto;min-width:0;resize:none;height:58px!important;min-height:0!important;padding:8px 10px!important;font-size:12.5px!important;line-height:1.35}
+html body.st.dash #aiDock#aiDock .aiIn button{flex:0 0 64px;border-radius:8px!important;height:auto!important}
+
+#dPlus{display:flex!important;align-items:center;justify-content:center;line-height:1!important;padding:0!important;font-size:18px!important}
+html body.st.dash #top#top button{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 12px!important;line-height:1!important}
+html body.st.dash #top#top button.ico{width:32px;padding:0!important}
+#dVals .vs{-webkit-mask-image:linear-gradient(to right,#000 90%,transparent);mask-image:linear-gradient(to right,#000 90%,transparent)}
 `;
   document.head.append(E('style', {}, css));
   document.body.classList.remove('gl'); document.body.classList.add('dash');
@@ -160,10 +203,10 @@ html body.st.dash #aiDock#aiDock textarea{border-color:var(--line)!important;box
     E('div', { className: 'o', on: { click: () => { closePop(); addModule(blank()); } } }, E('i', {}, '\u25A2'), E('div', {}, E('b', {}, 'Start from scratch'), E('small', {}, 'An empty module to build yourself'))),
     E('div', { className: 'o', on: { click: () => { closePop(); if (window.openCatalog) openCatalog(); } } }, E('i', {}, '\u25A6'), E('div', {}, E('b', {}, 'Open design library'), E('small', {}, 'Pick a ready-made HUD and edit it'))));
   const closePop = () => { pop.classList.remove('open'); plus.classList.remove('open'); };
-  plus.addEventListener('click', ev => { ev.stopPropagation(); const open = !pop.classList.contains('open'); pop.classList.toggle('open', open); plus.classList.toggle('open', open); pop.style.left = Math.max(8, plus.offsetLeft - 8) + 'px'; });
+  plus.addEventListener('click', ev => { ev.stopPropagation(); const open = !pop.classList.contains('open'); pop.classList.toggle('open', open); plus.classList.toggle('open', open); const r = plus.getBoundingClientRect(); pop.style.top = (r.bottom + 8) + 'px'; pop.style.left = Math.max(8, Math.min(r.left - 8, innerWidth - 312)) + 'px'; });
   document.addEventListener('mousedown', ev => { if (!pop.contains(ev.target) && ev.target !== plus) closePop(); });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closePop(); });
-  const bar = E('div', { id: 'dTabs' }, tabsBox, plus, E('span', { className: 'hint' }, 'Right-click a part for more'), pop);
+  const hintEl = E('span', { className: 'hint' }, 'Right-click a part for more'); const bar = E('div', { id: 'dTabs' }, tabsBox, plus, hintEl); document.body.append(pop);
   main.insertBefore(bar, main.firstChild);
   const modRow = i => $i('mods').children[i];
   let sig = '';
@@ -210,10 +253,13 @@ html body.st.dash #aiDock#aiDock textarea{border-color:var(--line)!important;box
   new MutationObserver(tidySide).observe($i('side'), { childList: true, subtree: true }); tidySide();
 
   // ---- keep things in sync ----
-  const ICO = { undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>', redo: '<svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg>' };
-  function icons() { document.querySelectorAll('#top button').forEach(b => { const t = (b.title || b.getAttribute('aria-label') || '').toLowerCase(); const k = t.startsWith('undo') ? 'undo' : t.startsWith('redo') ? 'redo' : ''; if (k && !b.querySelector('svg')) b.innerHTML = ICO[k]; }); }
+  const ICO = { undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>', search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>', ai: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>', project: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>', redo: '<svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg>' };
+  function icons() { document.querySelectorAll('#top button').forEach(b => { const t = (b.title || b.getAttribute('aria-label') || '').toLowerCase(); const k = t.startsWith('undo') ? 'undo' : t.startsWith('redo') ? 'redo' : ''; if (k) { b.classList.add('ico'); if (!b.querySelector('svg')) b.innerHTML = ICO[k]; return; }
+      const kk = t.startsWith('search') ? ['search', 'Search'] : t.startsWith('ai coder') ? ['ai', 'AI coder'] : t.startsWith('pack folder') ? ['project', 'Project'] : null;
+      if (kk && !b.querySelector('svg')) b.innerHTML = ICO[kk[0]] + '<span>' + kk[1] + '</span>'; }); }
   try { if (P.theme && String(P.theme.accent || '').toLowerCase() === '#a2ef44') { P.theme.accent = THEME_DEF.accent; changed(true); } } catch (e) { }
   function tick() {
+    hintEl.style.display = (tabsBox.scrollWidth + plus.offsetWidth + 230 < bar.clientWidth) ? '' : 'none';
     icons();
     renderTabs();
     document.querySelectorAll('input[type=color][data-cf]').forEach(inp => { const t = inp._hex; if (t && document.activeElement !== t) { const v = inp.value.toUpperCase(); if (t.value !== v) t.value = v; } });
@@ -221,5 +267,5 @@ html body.st.dash #aiDock#aiDock textarea{border-color:var(--line)!important;box
   }
   setInterval(tick, 250); renderTabs(true);
   // AI coder card open by default
-  setTimeout(() => { try { if (!document.body.classList.contains('aiOpen')) toggleAI(true); if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') document.activeElement.blur(); } catch (e) { } }, 400);
+  setTimeout(() => { try { if (!document.body.classList.contains('aiOpen')) toggleAI(true); const sb = document.querySelector('#aiDock .aiSet'); sb && sb.classList.remove('open'); if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') document.activeElement.blur(); } catch (e) { } }, 400);
 })();
