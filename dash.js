@@ -188,6 +188,13 @@
 § #aiDock#aiDock .aiSet label:has(input[type=checkbox]){grid-template-columns:auto minmax(0,1fr)!important;align-items:start!important;font-size:12px!important;line-height:1.45}
 § #aiDock#aiDock .aiSet label:has(input[type=checkbox]) input{margin-top:1px!important}
 §.aiGate #aiDock#aiDock .dGateHide{display:none!important}
+
+§ #aiDock#aiDock .aiModelBox{display:flex!important;gap:6px;flex-wrap:wrap;min-width:0}
+§ #aiDock#aiDock .aiModelBox select{flex:1 1 0!important;min-width:0!important;width:auto!important}
+§ #aiDock#aiDock .aiModelBox input{flex:1 1 100%!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;min-width:0!important}
+§ #aiDock#aiDock .aiModelBox,§ #aiDock#aiDock .aiModelBox select{box-sizing:border-box!important;max-width:100%!important}
+§ #aiDock#aiDock .aiModelLoad{flex:none;width:32px;height:32px;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:15px}
+§ #aiDock#aiDock .aiModelNote{margin:-2px 0 10px 82px!important;font-size:11.5px!important}
 `.replace(/§/g, 'html body.st.dash');
   const st = E('style', { id: 'dashCss' }); st.textContent = css;
   const keep = () => document.head.append(st); keep(); window.addEventListener('load', () => { keep(); setTimeout(keep, 1500); });
@@ -299,7 +306,7 @@
     if (need) {
       const sb = d.querySelector('.aiSet');
       if (!sb || !sb.classList.contains('open') || !sb.children.length) window.aiSettings && aiSettings();
-      d.querySelectorAll('.aiSet label').forEach(l => { if (/^\s*(address|model)/i.test(l.textContent)) l.classList.add('dGateHide'); });
+      d.querySelectorAll('.aiSet label').forEach(l => { if (/^\s*address/i.test(l.textContent)) l.classList.add('dGateHide'); });
       d.querySelectorAll('.aiSet button').forEach(b => { if (/^cancel$/i.test(b.textContent.trim())) b.classList.add('dCancel'); if (/^save$/i.test(b.textContent.trim())) b.textContent = 'Save and start'; });
     } else if (was) {
       const nc = [...d.querySelectorAll('.aiHd button')].find(b => /new chat/i.test(b.textContent + b.title)); nc && nc.click();

@@ -16,6 +16,7 @@
   const setCfg = c => localStorage.setItem(KEY, JSON.stringify(c));
   let chat = [], busy = false, target = 'current';
   window.aiNeedsKey = () => { const c = cfg(); return !!(PROV[c.provider] && PROV[c.provider][3] && !c.key); };
+  window.aiAsk = (t, d) => { if (!dock) build(); target = 'current'; try { syncTarget(); } catch (e) { } send(t, d); };
   window.aiSettings = () => { if (!dock) build(); settings(); setBox.classList.add('open'); };
 
   // ------------------------------------------------------------ what the model needs to know
@@ -99,6 +100,15 @@
     if (!Array.isArray(m.content)) return m;
     return { role: m.role, content: m.content.map(p => p.type === 'image_url' ? { type: 'image', source: { type: 'base64', media_type: 'image/png', data: p.image_url.url.split(',')[1] } } : p) };
   }
+  async function listModels(base, key, provider) {
+    base = (base || '').replace(/\/+$/, ''); if (!base) throw new Error('Set the address first.');
+    const hd = {}; if (key) { if (provider === 'anthropic') { hd['x-api-key'] = key; hd['anthropic-version'] = '2023-06-01'; hd['anthropic-dangerous-direct-browser-access'] = 'true'; } else hd.authorization = 'Bearer ' + key; }
+    const r = await fetch(base + (provider === 'anthropic' ? '/v1/models' : '/models'), { headers: hd });
+    if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Key rejected' : 'HTTP ' + r.status);
+    const j = await r.json();
+    const ids = (j.data || j.models || []).map(m => String(m.id || m.name || '').replace(/^models\//, '')).filter(Boolean);
+    return [...new Set(ids)].filter(id => !/embed|tts|whisper|imagen|veo|aqa|guard/i.test(id)).sort((x, y) => y.localeCompare(x, undefined, { numeric: true }));
+  }
   async function callModel(msgs) {
     const c = cfg(), sys = system();
     if (!c.model) throw new Error('Set a model name in AI settings.');
@@ -114,9 +124,16 @@
     const hd = { 'content-type': 'application/json' };
     if (c.key) hd.authorization = 'Bearer ' + c.key;
     if (c.provider === 'openrouter') { hd['HTTP-Referer'] = location.origin && location.origin !== 'null' ? location.origin : 'https://github.com/part1cleibr/HUDeditor'; hd['X-Title'] = 'part1cle HUD maker'; }
-    const r = await fetch(base + '/chat/completions', { method: 'POST', headers: hd, body: JSON.stringify({ model: c.model, temperature: 0.4, messages: [{ role: 'system', content: sys }].concat(msgs) }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
+    const send = model => fetch(base + '/chat/completions', { method: 'POST', headers: hd, body: JSON.stringify({ model, temperature: 0.4, messages: [{ role: 'system', content: sys }].concat(msgs) }) });
+    const errText = j => { const e = Array.isArray(j) ? (j[0] || {}).error : j.error; return e ? (e.message || (typeof e === 'string' ? e : JSON.stringify(e))) : ''; };
+    let r = await send(c.model), j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const m = errText(j);
+      if (r.status === 404 || /not found|does not exist|decommission|deprecat|no longer/i.test(m)) { setTimeout(() => window.aiSettings && window.aiSettings(), 50); throw new Error('The model "' + c.model + '" was not found. AI settings is open: choose a model from the Model list, then Save.' + (m ? '\n' + m : '')); }
+      if (r.status === 401 || r.status === 403) throw new Error('HTTP ' + r.status + ': the API key was rejected. Check it in AI settings.' + (m ? '\n' + m : ''));
+      if (r.status === 429) throw new Error('HTTP 429: too many requests for this free key. Wait a minute and try again.' + (m ? '\n' + m : ''));
+      throw new Error(m || ('HTTP ' + r.status));
+    }
     return (((j.choices || [])[0] || {}).message || {}).content || '';
   }
 
@@ -193,12 +210,13 @@
     return { notes, shot };
   }
 
-  async function send(text) {
+  async function send(text, display) {
     if (busy || !text.trim()) return;
     busy = true; ui();
-    add('user', text);
+    add('user', display || text);
     chat.push({ role: 'user', content: context() + '\n\nRequest: ' + text });
     const think = add('bot', '', true);
+    let pxB = null; try { if (window.pxBefore) pxB = await window.pxBefore(target); } catch (e) { }
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
         const reply = await callModel(chat.slice(-12));
@@ -219,7 +237,7 @@
         think.remove();
         const b = add('bot', (say || 'Done.') + (err ? '\n\nStill erroring: ' + err : '') + (vis.notes.length ? '\n\n' + vis.notes.join('\n') : ''));
         if (vis.shot) b.append(h('img', { className: 'aiShot', src: vis.shot.url, title: 'What the AI saw' }));
-        b.append(h('div', { className: 'aiAct' }, h('span', { className: 'ok' }, err ? 'Applied with errors' : 'Applied to ' + M().name), h('button', { className: 'sm', on: { click: () => undo() } }, 'Undo')));
+        if (!err && pxB && window.pxEditCard) await window.pxEditCard(b, pxB, say, display || text); else b.append(h('div', { className: 'aiAct' }, h('span', { className: 'ok' }, err ? 'Applied with errors' : 'Applied to ' + M().name), h('button', { className: 'sm', on: { click: () => undo() } }, 'Undo')));
         target = 'current'; syncTarget();
         break;
       }
@@ -244,18 +262,44 @@
     const c = cfg();
     const sel2 = h('select', {}, ...Object.entries(PROV).map(([k, v]) => h('option', { value: k }, v[0])));
     sel2.value = c.provider;
-    const base = h('input', { value: c.base, placeholder: 'https://.../v1' }), model = h('input', { value: c.model, placeholder: 'model name' }), key = h('input', { type: 'password', value: c.key, placeholder: 'API key' });
+    const base = h('input', { value: c.base, placeholder: 'https://.../v1' }), model = h('input', { value: c.model, placeholder: 'Type a model name' }), key = h('input', { type: 'password', value: c.key, placeholder: 'API key' });
     const vis = h('input', { type: 'checkbox' }); vis.checked = c.vision !== false;
     const getKey = h('a', { target: '_blank', rel: 'noopener', className: 'aiGetKey' });
     const setLink = () => { const u = GETKEY[sel2.value]; getKey.style.display = u ? '' : 'none'; getKey.href = u || '#'; getKey.textContent = sel2.value === 'ollama' ? 'Download Ollama' : (sel2.value === 'gemini' || sel2.value === 'groq' ? 'Get a free API key' : 'Get an API key'); };
     setLink();
-    sel2.onchange = () => { const p = PROV[sel2.value]; base.value = p[1]; model.value = p[2]; setLink(); };
-    const saveB = h('button', { className: 'pri sm', on: { click: () => { setCfg({ provider: sel2.value, base: base.value.trim(), model: model.value.trim(), key: key.value.trim(), vision: vis.checked }); setBox.classList.remove('open'); document.dispatchEvent(new CustomEvent('aikey')); window.uxToast && uxToast('AI settings saved'); } } }, 'Save');
+    const mSel = h('select', { className: 'aiModelSel' }), mLoad = h('button', { className: 'sm aiModelLoad', title: 'Refresh the list of models' }), mNote = h('div', { className: 'hint aiModelNote' });
+    mLoad.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+    const OTHER = '__other__';
+    const fillModels = (ids, keep) => {
+      mSel.innerHTML = '';
+      ids.forEach(id => mSel.append(h('option', { value: id }, id)));
+      mSel.append(h('option', { value: OTHER }, 'Other (type a name)'));
+      const want = keep || model.value;
+      if (ids.length && !ids.includes(want)) { mSel.prepend(h('option', { value: '', disabled: true }, 'Choose a model...')); mSel.value = ''; model.style.display = 'none'; return; }
+      mSel.value = ids.includes(want) ? want : OTHER;
+      if (mSel.value !== OTHER) model.value = mSel.value;
+      model.style.display = mSel.value === OTHER ? '' : 'none';
+    };
+    mSel.onchange = () => { if (mSel.value === OTHER) { model.style.display = ''; model.focus(); } else { model.value = mSel.value; model.style.display = 'none'; } };
+    let loadN = 0;
+    const loadModels = async () => {
+      const n = ++loadN, k = key.value.trim();
+      if (PROV[sel2.value] && PROV[sel2.value][3] && !k) { fillModels([]); mNote.textContent = 'Add your API key to see the models you can use.'; return; }
+      mNote.textContent = 'Loading models...'; mLoad.disabled = true;
+      try { const ids = await listModels(base.value, k, sel2.value); if (n !== loadN) return; fillModels(ids); mNote.textContent = ids.length ? ids.length + ' models available. Pick the one you want.' : 'No models listed. Type a name instead.'; if (ids.length && !ids.includes(c.model) && c.model && sel2.value === c.provider) mNote.textContent = '"' + c.model + '" is not available any more. Pick another model.'; }
+      catch (e) { if (n !== loadN) return; fillModels([]); mNote.textContent = 'Could not load the model list (' + e.message + '). Type a model name instead.'; }
+      finally { if (n === loadN) mLoad.disabled = false; }
+    };
+    mLoad.onclick = loadModels; key.addEventListener('change', loadModels); base.addEventListener('change', loadModels);
+    fillModels([], c.model);
+    sel2.onchange = () => { const p = PROV[sel2.value]; base.value = p[1]; model.value = p[2]; setLink(); loadModels(); };
+    const saveB = h('button', { className: 'pri sm', on: { click: () => { if (mSel.value === '') { mNote.textContent = 'Choose a model from the list first.'; mSel.focus(); return; } setCfg({ provider: sel2.value, base: base.value.trim(), model: model.value.trim(), key: key.value.trim(), vision: vis.checked }); setBox.classList.remove('open'); document.dispatchEvent(new CustomEvent('aikey')); window.uxToast && uxToast('AI settings saved'); } } }, 'Save');
     setBox.innerHTML = '';
-    setBox.append(h('label', {}, 'Service', sel2), h('label', {}, 'Address', base), h('label', {}, 'Model', model), h('label', {}, 'API key', key), getKey,
+    setBox.append(h('label', {}, 'Service', sel2), h('label', {}, 'Address', base), h('label', {}, 'API key', key), getKey, h('label', { className: 'aiModelRow' }, 'Model', h('span', { className: 'aiModelBox' }, mSel, mLoad, model)), mNote,
       h('label', { className: 'aiVis' }, vis, 'Visual self-check: the AI looks at a screenshot of what it made and fixes problems (needs a model that can see images)'),
       h('div', { className: 'hint' }, 'Your key is saved only in this browser and sent only to the service you pick. It is never put in your project file or the zip.'),
       h('div', { className: 'row', style: 'justify-content:flex-end;margin-top:6px' }, h('button', { className: 'sm', on: { click: () => setBox.classList.remove('open') } }, 'Cancel'), saveB));
+    loadModels();
   }
   function build() {
     log = h('div', { className: 'aiLog' });
