@@ -2,8 +2,8 @@
 const $ = id => document.getElementById(id);
 // ================================================================== data
 const THEME_KEYS = ['ink', 'dim', 'muted', 'accent'];
-const THEME_DEF = { accent: '#a2ef44', surface: '#141419', alpha: 90, ink: '#ffffff', dim: '#c3c2b7', muted: '#8a8a82' };
-const PRESETS = [['BoatLabs lime', '#a2ef44'], ['Ice', '#4cc9f0'], ['Pink', '#ff4fa3'], ['Orange', '#ff8a1f'], ['Purple', '#a053fd'], ['Red', '#ff4545'], ['Gold', '#ffd23f'], ['White', '#f2f2f2']];
+const THEME_DEF = { accent: '#008b8b', surface: '#141419', alpha: 90, ink: '#ffffff', dim: '#c3c2b7', muted: '#8a8a82' };
+const PRESETS = [['Dark cyan', '#008b8b'], ['BoatLabs lime', '#a2ef44'], ['Ice', '#4cc9f0'], ['Pink', '#ff4fa3'], ['Orange', '#ff8a1f'], ['Purple', '#a053fd'], ['Red', '#ff4545'], ['Gold', '#ffd23f'], ['White', '#f2f2f2']];
 const VALUES = {
   kmh: ['Speed km/h', 87], mph: ['Speed mph', 54], ms: ['Speed m/s', 24.2], top: ['Top speed (km/h)', 132], drift: ['Drift angle', 14],
   g: ['G-force', 1.3], turn: ['Turn rate', 42], fps: ['FPS', 144], ping: ['Ping', 23], level: ['XP level', 57],

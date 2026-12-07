@@ -62,7 +62,7 @@ function acTopBox() {
 
 // small hex boxes beside the accent pickers in the right panel
 function tbHexBox(pick) {
-  const t = h('input', { type: 'text', value: pick.value, placeholder: '#a2ef44', title: 'Type or paste a colour code' });
+  const t = h('input', { type: 'text', value: pick.value, placeholder: '#008b8b', title: 'Type or paste a colour code' });
   t.style.width = '80px'; t.style.fontFamily = 'Consolas,monospace'; t.spellcheck = false;
   t.addEventListener('input', () => {
     const v = acParse(t.value);
