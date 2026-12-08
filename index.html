@@ -65,7 +65,7 @@
     <button class="sm" onclick="toggleLua()">&lt;/&gt; Lua</button>
     <button class="sm" title="Show or hide the inspector" onclick="toggleInspector()">◨ Inspector</button>
   </div>
-  <textarea id="lua" readonly spellcheck="false"></textarea>
+  <textarea id="lua" spellcheck="false" oninput="setRawLua(this.value)"></textarea>
 </main>
 <aside class="r" id="side"></aside>
 
@@ -86,7 +86,8 @@
 <script src="vendor/fengari-web.js"></script>
 <script src="mod_textures.js"></script>
 <script src="luaprev.js"></script>
-<script src="textures.js"></script>
+<script src="textures.js"></script>
+<script src="lua_edit.js"></script>
 <script src="agent.js"></script>
 <script src="layout.js"></script>
 <script src="studio.js"></script>

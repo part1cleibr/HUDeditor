@@ -134,6 +134,8 @@ function genLua(m) {
 }
 
 function updateLua() { const m = M(); $('lua').value = m ? genLua(m) : ''; }
+// Typed Lua becomes the module's own source (m.raw), so it is exported exactly as written.
+function setRawLua(text) { const m = M(); if (!m) return; if (text.trim() === '') delete m.raw; else m.raw = text; commit(); }
 function toggleLua() { const t = $('lua'); t.style.display = t.style.display === 'block' ? 'none' : 'block'; }
 
 // ---------------------------------------------------------------- files
