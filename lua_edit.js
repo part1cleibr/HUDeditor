@@ -158,6 +158,11 @@
     // "unavailable" message for the timing screens, so their commented-out designs were used instead.
   };
 
+  // Boatlabs originals stay as raw Lua (undone on request). Remove this line to convert them again.
+  Object.keys(CONV).forEach(p => { if (p.startsWith('boatlabs/')) delete CONV[p]; });
+  // Timing screens whose originals say "This module is unavliable for now" stay as raw Lua too.
+  ['timing_system/race.lua', 'timing_system/tt.lua', 'bodkin_boats/timing_system/race_diamond.lua', 'bodkin_boats/timing_system/lap_time_diamond.lua'].forEach(p => delete CONV[p]);
+
   // ---- find which original a raw module is: by its path, or by matching its Lua text against the originals
   const norm = s => String(s || '').replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim();
   const dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s+/g, '')), c => c.charCodeAt(0)));
