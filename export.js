@@ -171,7 +171,7 @@ function downloadPack() {
   const enc = new TextEncoder(), folder = slug(P.folder || 'part1cle'), used = {};
   const files = [{ name: 'pack.mcmeta', data: enc.encode(JSON.stringify({ pack: { pack_format: 46, supported_formats: [34, 99], description: 'part1cle HUD modules for BBBoatHud' } }, null, 2)) }];
   P.modules.forEach(m => { let s = slug(m.name); while (used[s]) s += '_2'; used[s] = 1; files.push({ name: `assets/bb_boat_hud/bb_boat_hud_modules/${folder}/${s}.lua`, data: enc.encode(genLua(m)) }); });
-  dl(zip(files), folder + '_hud.zip');
+  dl(zip(files), slug(P.packName || P.folder || 'part1cle') + '_hud.zip');
 }
 function downloadLua() { const m = M(); if (m) dl(new Blob([genLua(m)], { type: 'text/plain' }), slug(m.name) + '.lua'); }
 function saveProject() { dl(new Blob([JSON.stringify(P, null, 2)], { type: 'application/json' }), slug(P.folder || 'part1cle') + '_project.json'); }
