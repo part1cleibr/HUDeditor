@@ -48,6 +48,43 @@
     IMGP(0, 0, 80, 80, 'bodkin_boats/round_speedometer/needle.png', { rotBy: 'ms', rotMin: 0, rotMax: 72, angMin: -135, angMax: 135 }),
     txt(40, 64, '{' + valueKey + '} ' + unit, C)] });
 
+  // Scoreboards and timing screens: live rows are not in the editor, so these are static stand-ins with placeholder rows.
+  const panelBoard = (name, o) => () => {
+    const els = [BOX(0, 0, o.w, o.h, { color: '#141419', alpha: 90, radius: o.radius || 0 }), txt(3, 2, '{event}', { color: '#a2ef44', bold: true })];
+    for (let i = 0; i < o.rows; i++) {
+      const y = 13 + i * o.rh;
+      if (i % 2 === 0) els.push(BOX(0, y - 1, o.w, o.rh, { color: '#ffffff', alpha: 8, radius: 0 }));
+      els.push(txt(3, y, String(i + 1), { color: i === 0 ? '#a2ef44' : '#c3c2b7' }), txt(16, y, 'Driver ' + (i + 1), { color: '#c3c2b7' }), txt(o.w - 3, y, '{lap}/{laps}', { align: 'right', color: '#c3c2b7' }));
+    }
+    return { name: name, w: o.w, h: o.h, panel: false, bar: false, elements: els };
+  };
+  const broadcastBoard = (name, o) => () => {
+    const els = [BOX(0, 0, o.w, 12, { color: '#a2ef44', alpha: 94, radius: 0 }), txt(3, 2, '{event}', { color: '#101014', bold: true })];
+    for (let i = 0; i < o.rows; i++) {
+      const y = 13 + i * 13;
+      els.push(BOX(0, y, o.w, 12, { color: '#101014', alpha: 82, radius: 0 }), BOX(0, y, 25, 12, { color: '#000000', alpha: 90, radius: 0 }), BOX(25, y, 4, 12, { color: '#888888', alpha: 100, radius: 0 }),
+        txt(10, y + 2, String(i + 1), { align: 'center', color: '#c3c2b7' }), txt(34, y + 2, 'DRIVER ' + (i + 1), { color: '#c3c2b7' }), txt(o.w - 4, y + 2, '+0.000', { align: 'right', color: '#4fd14f' }));
+    }
+    return { name: name, w: o.w, h: 13 + o.rows * 13, panel: false, bar: false, elements: els };
+  };
+  const minimalBoard = () => {
+    const els = [txt(0, 0, '{event}', { color: '#a2ef44', bold: true })];
+    for (let i = 0; i < 6; i++) {
+      els.push(txt(0, 9 * (i + 1), (i + 1) + '  Driver ' + (i + 1), { color: '#d2d1c6' }), txt(168, 9 * (i + 1), '+0.000', { align: 'right', color: '#6be06b' }));
+    }
+    return { name: 'boatlabs minimal', w: 168, h: 63, panel: false, bar: false, elements: els };
+  };
+  const proximityBoard = () => ({ name: 'boatlabs proximity', w: 208, h: 63, panel: false, bar: false, elements: [
+    BOX(0, 0, 208, 63, { color: '#141419', alpha: 90, radius: 6 }),
+    txt(5, 4, 'P{pos}/{racers}', { color: '#a2ef44', bold: true }),
+    txt(203, 4, 'LAP {lap}/{laps}', { align: 'right', color: '#c3c2b7' }),
+    BOX(5, 15, 198, 1, { color: '#ffffff', alpha: 20, radius: 0 }),
+    BOX(5, 36, 198, 1, { color: '#ffffff', alpha: 50, radius: 0 }),
+    BOX(54, 33, 1, 5, { color: '#8a8a82', alpha: 100, radius: 0 }), BOX(152, 33, 1, 5, { color: '#8a8a82', alpha: 100, radius: 0 }),
+    BOX(102, 25, 3, 11, { color: '#ffffff', alpha: 100, radius: 0 }),
+    BOX(103, 18, 1, 18, { color: '#a2ef44', alpha: 100, radius: 0 }),
+    txt(5, 51, '-0.000', { color: '#d03b3b' }), txt(203, 51, '+0.000', { align: 'right', color: '#0ca30c' })] });
+
   const CONV = {
     'hibii/normal.lua': () => ({ name: 'hibii normal', w: 182, h: 31, panel: false, bar: false, elements: [
       IMGP(0, 0, 182, 31, 'hibii/background.png'),
@@ -90,9 +127,35 @@
     'bodkin_boats/round_speedometer.lua': roundSpeedo('mph', 'mph'),
     'bodkin_boats/round_speedometer_kph.lua': roundSpeedo('km/h', 'kmh'),
     'piggle/piggle.lua': piggleLike('piggle', 'piggle/piggle', { x: 80, y: 5, w: 22, h: 20 }),
-    'piggle/renokas.lua': piggleLike('piggle renokas', 'piggle/renokas', { x: 76.9, y: 9.6, w: 28.2, h: 10.8 })
-    // Not converted (raw Lua only): bodkin lap_time_diamond, race_diamond, timing_system race/tt (original shows an
-    // "unavailable" message), scoreboard variants, sound_test (empty file), boatlabs stars, zeen speedometer.
+    'piggle/renokas.lua': piggleLike('piggle renokas', 'piggle/renokas', { x: 76.9, y: 9.6, w: 28.2, h: 10.8 }),
+    'basic/sound_test.lua': () => ({ name: 'sound test', w: 60, h: 15, panel: false, bar: false, elements: [] }),
+    'bodkin_boats/timing_system/lap_time_diamond.lua': bodkinDiamond('lap time diamond', [
+      txt(16, 11, '00:00.00', { align: 'center', scale: 0.6 }),
+      txt(16, 21, '-00.00', { align: 'center', scale: 0.6, color: '#ff5555' })]),
+    'bodkin_boats/timing_system/race_diamond.lua': bodkinDiamond('race diamond', [
+      txt(16, 11, '{lap}/{laps}', { align: 'center', scale: 0.75 }),
+      txt(16, 21, '{pos}', { align: 'center', scale: 0.75 })]),
+    'timing_system/race.lua': () => ({ name: 'race timing', w: 100, h: 45, panel: false, bar: false, show: 'always', elements: [
+      BOX(0, 0, 100, 14, { color: '#666666', alpha: 33, radius: 0 }), txt(3, 3, 'Lap:', { color: '#ffff00' }), txt(97, 3, '{lap}/{laps}', { align: 'right' }),
+      BOX(0, 15, 100, 14, { color: '#666666', alpha: 33, radius: 0 }), txt(3, 18, 'Position:', { color: '#ffff00' }), txt(97, 18, '{pos}', { align: 'right' }),
+      BOX(0, 30, 100, 14, { color: '#666666', alpha: 33, radius: 0 }), txt(3, 33, 'Lap Time:', { color: '#ffff00' }), txt(97, 33, '00:00.00', { align: 'right' })] }),
+    'timing_system/tt.lua': () => ({ name: 'time trial timing', w: 100, h: 15, panel: false, bar: false, show: 'always', elements: [
+      BOX(0, 0, 100, 15, { color: '#666666', alpha: 33, radius: 0 }), txt(3, 3.5, '00:00.00'), txt(97, 3.5, '-00.00', { align: 'right', color: '#ff5555' })] }),
+    'zeen/speedometer.lua': () => ({ name: 'zeen zoom', w: 200, h: 12, panel: false, bar: false, elements: [
+      txt(100, 2, 'zeen_zoom is the best ice boat racer ever.', { align: 'center', color: '#ff0000' })] }),
+    'boatlabs/stars.lua': () => ({ name: 'boatlabs stars', w: 60, h: 15, panel: false, bar: false, show: 'always', elements: [
+      BOX(0, 0, 60, 15, { color: '#666666', alpha: 33, radius: 0 }), txt(57, 3.5, '0 \u2b50', { align: 'right', color: '#ffff00' })] }),
+    'boatlabs/scoreboard.lua': panelBoard('boatlabs scoreboard', { w: 224, h: 132, rows: 11, rh: 11 }),
+    'boatlabs/scoreboard_flush.lua': panelBoard('boatlabs flush', { w: 224, h: 132, rows: 11, rh: 11 }),
+    'boatlabs/scoreboard_rounded.lua': panelBoard('boatlabs rounded', { w: 224, h: 132, rows: 11, rh: 11, radius: 6 }),
+    'boatlabs/scoreboard_broadcast.lua': broadcastBoard('boatlabs broadcast', { w: 232, rows: 10 }),
+    'boatlabs/scoreboard_minimal.lua': minimalBoard,
+    'boatlabs/scoreboard_proximity.lua': proximityBoard,
+    'boatlabs/scoreboard_debug.lua': () => ({ name: 'boatlabs debug', w: 200, h: 48, panel: false, bar: false, elements: [
+      txt(0, 0, 'event: {event}', { color: '#ffff00' }), txt(0, 10, 'racers: {racers}', { color: '#ffff00' }), txt(0, 20, 'position: {pos}', { color: '#ffff00' }),
+      txt(0, 30, 'lap: {lap}/{laps}', { color: '#ffff00' }), txt(0, 40, 'name: {name}', { color: '#ffff00' })] })
+    // All 30 originals now have converters. Scoreboards, stars and timing screens are static stand-ins (live rows are not in the editor); the original showed an
+    // "unavailable" message for the timing screens, so their commented-out designs were used instead.
   };
 
   // ---- find which original a raw module is: by its path, or by matching its Lua text against the originals
